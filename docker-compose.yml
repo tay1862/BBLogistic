@@ -1,0 +1,45 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bblogistic
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: bblogistic
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    depends_on:
+      - db
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: bblogistic
+      DB_PASSWORD: secret
+      DB_NAME: bblogistic
+      JWT_SECRET: supersecretkey
+    ports:
+      - "4001:4000"
+    volumes:
+      - ./backend:/app:ro
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4001
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend:/app:ro
+
+volumes:
+  db_data:
+    driver: local
